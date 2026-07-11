@@ -2,21 +2,39 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, ClipboardList, House, Menu } from "lucide-react";
+import {
+  CalendarDays,
+  ClipboardList,
+  House,
+  Menu,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+import type { UserRole } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
-// 기획서 §4.1 — 하단 탭 4개: 홈 · 캘린더 · (역할별 핵심) · 더보기
-// 세 번째 탭은 로그인 역할에 따라 바뀔 예정
-// (학생: 숙제 / 학부모: 자녀 현황 / 선생님: 반 관리). 지금은 숙제로 둔다.
-const TABS = [
-  { href: "/", label: "홈", icon: House },
-  { href: "/calendar", label: "캘린더", icon: CalendarDays },
-  { href: "/homework", label: "숙제", icon: ClipboardList },
-  { href: "/more", label: "더보기", icon: Menu },
-] as const;
+type Tab = { href: string; label: string; icon: LucideIcon };
 
-export function TabBar() {
+// 기획서 §4.1 — 하단 탭 4개: 홈 · 캘린더 · (역할별 핵심) · 더보기
+// 세 번째 탭은 역할에 따라 바뀐다.
+function tabsFor(role: UserRole): Tab[] {
+  const roleTab: Record<UserRole, Tab> = {
+    student: { href: "/homework", label: "숙제", icon: ClipboardList },
+    parent: { href: "/children", label: "자녀 현황", icon: Users },
+    teacher: { href: "/classes", label: "반 관리", icon: Users },
+    admin: { href: "/homework", label: "숙제", icon: ClipboardList },
+  };
+  return [
+    { href: "/", label: "홈", icon: House },
+    { href: "/calendar", label: "캘린더", icon: CalendarDays },
+    roleTab[role],
+    { href: "/more", label: "더보기", icon: Menu },
+  ];
+}
+
+export function TabBar({ role }: { role: UserRole }) {
   const pathname = usePathname();
+  const tabs = tabsFor(role);
 
   return (
     <nav
@@ -24,7 +42,7 @@ export function TabBar() {
       className="fixed inset-x-0 bottom-0 z-50 border-t bg-card"
     >
       <div className="mx-auto grid w-full max-w-lg grid-cols-4 pb-[env(safe-area-inset-bottom)]">
-        {TABS.map(({ href, label, icon: Icon }) => {
+        {tabs.map(({ href, label, icon: Icon }) => {
           const active =
             href === "/" ? pathname === "/" : pathname.startsWith(href);
           return (

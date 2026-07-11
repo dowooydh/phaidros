@@ -30,8 +30,14 @@
 ## 3. 로컬 개발 요건
 
 - Docker 런타임 필요 (`supabase start`용). 이 환경은 Homebrew colima + docker CLI로 구동 — `colima start` 후 `npm run db:start`.
-- DB 워크플로: `npm run db:reset`(마이그레이션 재적용), `npm run db:test`(pgTAP RLS 테스트), `npm run db:types`(타입 생성).
-- 원격 반영: `supabase link --project-ref wdprkqiscnlnrvzotiwl` 후 `supabase db push` (아직 미실행).
+- **앱 dev는 로컬 Supabase를 본다**: `.env.development.local`(NEXT_PUBLIC_SUPABASE_URL=127.0.0.1:54321)이 `.env.local`(원격)보다 우선. 원격을 dev에서 쓰려면 이 파일을 지우고 원격에 마이그레이션을 push해야 한다.
+- DB 워크플로: `npm run db:reset`(마이그레이션+seed 재적용), `npm run db:test`(pgTAP RLS 테스트), `npm run db:types`(타입 생성).
+- 원격 반영: `supabase link --project-ref wdprkqiscnlnrvzotiwl` 후 `supabase db push` (아직 미실행 — DB 비밀번호 필요).
+
+## 3-1. 전화번호 인증(SMS)
+
+- 로컬: `config.toml`의 `[auth.sms.test_otp]`에 고정 OTP를 두고, `[auth.sms.twilio]`는 더미로 켜 두었다(실제 발송 없음). `[analytics] enabled=false`(colima vector 마운트 회피).
+- **운영: 실제 SMS 프로바이더 필요.** Twilio 등 가맹 후 `SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN`(서버 시크릿) 등을 설정하고 test_otp를 제거해야 실제 학부모 250명이 로그인할 수 있다. 건당 과금.
 
 ## 4. 미완료·외부 대기 항목
 

@@ -199,6 +199,57 @@ export type Database = {
           },
         ]
       }
+      invite_codes: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          purpose: Database["public"]["Enums"]["invite_purpose"]
+          target_user_id: string
+          used_at: string | null
+          used_by: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by: string
+          expires_at?: string
+          id?: string
+          purpose: Database["public"]["Enums"]["invite_purpose"]
+          target_user_id: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          purpose?: Database["public"]["Enums"]["invite_purpose"]
+          target_user_id?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invite_codes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invite_codes_target_user_id_fkey"
+            columns: ["target_user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       logs: {
         Row: {
           author_id: string
@@ -576,7 +627,32 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      admin_new_invite: {
+        Args: {
+          p_purpose: Database["public"]["Enums"]["invite_purpose"]
+          p_target_user_id: string
+        }
+        Returns: string
+      }
+      admin_register_student: {
+        Args: { p_grade?: number; p_name: string; p_school?: string }
+        Returns: Json
+      }
+      admin_register_teacher: { Args: { p_name: string }; Returns: Json }
+      generate_invite_code: { Args: never; Returns: string }
+      preview_invite_code: {
+        Args: { p_code: string }
+        Returns: {
+          purpose: Database["public"]["Enums"]["invite_purpose"]
+          reason: string
+          target_name: string
+          valid: boolean
+        }[]
+      }
+      redeem_invite_code: {
+        Args: { p_code: string; p_name?: string }
+        Returns: Json
+      }
     }
     Enums: {
       attendance_status:
@@ -586,6 +662,7 @@ export type Database = {
         | "early_leave"
         | "makeup"
       enrollment_status: "active" | "ended"
+      invite_purpose: "link_self" | "link_parent"
       log_type: "class" | "counseling"
       log_visibility: "parent" | "internal"
       notice_audience: "all" | "class" | "grade"
@@ -727,6 +804,7 @@ export const Constants = {
     Enums: {
       attendance_status: ["present", "late", "absent", "early_leave", "makeup"],
       enrollment_status: ["active", "ended"],
+      invite_purpose: ["link_self", "link_parent"],
       log_type: ["class", "counseling"],
       log_visibility: ["parent", "internal"],
       notice_audience: ["all", "class", "grade"],

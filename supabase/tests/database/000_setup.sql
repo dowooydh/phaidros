@@ -40,6 +40,15 @@ returns void
 language plpgsql
 as $$
 begin
+  -- seed.sql(개발용 데이터)의 영향을 받지 않도록 테스트 트랜잭션 안에서 초기화한다.
+  -- begin/rollback으로 격리되므로 실제 개발 데이터는 테스트 후 그대로 복원된다.
+  truncate table
+    public.invite_codes, public.notifications, public.notices, public.logs,
+    public.submissions, public.homeworks, public.attendance, public.sessions,
+    public.enrollments, public.classes, public.parent_student, public.students,
+    public.user_contacts, public.users
+  restart identity cascade;
+
   insert into auth.users (id, email) values
     ('aaaaaaaa-0000-0000-0000-000000000001', 'admin1@test.local'),
     ('aaaaaaaa-0000-0000-0000-000000000002', 'teacher1@test.local'),

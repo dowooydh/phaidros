@@ -13,7 +13,9 @@
 
 ## 현재 기준선
 
-- **0단계(프로젝트 세팅)·1단계(DB 스키마+RLS) 완료.** Next.js 16(App Router)+TS strict, Tailwind v4+shadcn/ui, Pretendard, Serwist PWA(개발 모드 비활성, 빌드는 `next build --webpack`), Supabase 연동 구조(`src/lib/supabase/` client·server·proxy + `src/proxy.ts`), 하단 탭 4개 셸(`src/app/(tabs)/`)까지. 다음은 2단계(인증+초대코드 온보딩).
+- **0~2단계 완료.** 0(세팅)·1(DB+RLS)·2(인증+초대코드 온보딩). 다음은 3단계(출결+캘린더+인앱 알림).
+- **인증/온보딩(2단계)**: 전화번호 OTP 로그인(`src/components/auth/phone-auth.tsx`). 관리자가 `admin_register_student` RPC로 학생 등록 → 초대코드 2개(학부모·본인) 발급 → 학부모가 `/join/[code]`에서 전화 인증 후 `redeem_invite_code`로 자녀 연결. 역할 분기: `src/lib/auth.ts`의 `requireProfile/requireRole`, 관리자→`/admin`(PC), 그 외→`/(tabs)`. 로컬 로그인 테스트 계정: 원장 010-1234-9999(OTP 109999), 김선생 010-1234-0009(100009). 온보딩 검증 계정 010-1234-0001(100001) 등은 config.toml test_otp 참고.
+- **로컬 개발 주의**: 앱 dev는 `.env.development.local`로 로컬 Supabase(127.0.0.1:54321)를 가리킨다(원격보다 우선). 원격(.env.local)은 아직 마이그레이션 미반영. 전화 로그인은 config.toml의 test_otp + 더미 twilio로 로컬에서 동작(실제 SMS 아님). analytics(vector) 컨테이너는 colima 호환 위해 비활성.
 - **DB**: `supabase/migrations/`에 핵심 스키마(기획서 §5, 결제 3종 제외)와 RLS 정책. 접근 제어 헬퍼는 `app` 스키마(SECURITY DEFINER). 절대 규칙 1~3을 RLS로 강제하고, pgTAP 테스트 143개(`supabase/tests/database/`, 전부 통과)로 차단 검증. 타입은 `src/lib/supabase/database.types.ts`(`npm run db:types`로 재생성). 로컬 개발엔 Docker(colima) + `npm run db:start/db:reset/db:test` 필요.
 - **전화번호 프라이버시(핵심 전제)**: RLS는 행 단위라 컬럼을 숨기지 못한다. 그래서 민감 연락처(phone)는 `users`가 아니라 `user_contacts` 테이블에 분리하고 본인·관리자만 조회하게 했다. 앞으로 "관계자에게 행은 보이되 특정 컬럼은 가려야" 하는 경우 같은 패턴(별도 테이블)을 쓸 것. 멀티에이전트 RLS 감사로 재현 확인된 우회 5건(전화번호 노출, 숙제 재지정, 출결 checked_by 위조, 제출물 되돌리기·삭제, 미가입자 공지 열람)을 수정하고 `007_audit_fixes.sql`에 회귀 테스트를 남겼다.
 - Supabase 프로젝트(`phaidros`)·GitHub 저장소(`dowooydh/phaidros`) 생성됨. 아직 원격 DB에 마이그레이션 push는 안 함(`supabase link` 후 `supabase db push` 필요). Vercel 프로젝트, 도메인은 미생성.

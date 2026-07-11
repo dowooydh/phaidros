@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
-import { BellRing, CircleUserRound } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { CircleUserRound, LogOut } from "lucide-react";
+import { requireProfile } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 
-export const metadata: Metadata = {
-  title: "더보기",
-};
+export const metadata: Metadata = { title: "더보기" };
 
-const MENU = [
-  { icon: CircleUserRound, label: "내 정보" },
-  { icon: BellRing, label: "알림 설정" },
-] as const;
+const ROLE_LABEL = {
+  student: "학생",
+  parent: "학부모",
+  teacher: "선생님",
+  admin: "관리자",
+} as const;
 
-// 더보기 — 기획서 §4.2: 내 정보, 알림 설정. (2단계에서 수강료·결제 추가)
-export default function MorePage() {
+export default async function MorePage() {
+  const profile = await requireProfile();
+
   return (
     <div className="flex flex-col gap-4">
       <header className="px-1 pt-2 pb-1">
@@ -22,19 +23,29 @@ export default function MorePage() {
       </header>
 
       <Card>
-        <CardContent className="p-0">
-          {MENU.map(({ icon: Icon, label }, i) => (
-            <div key={label}>
-              {i > 0 && <Separator />}
-              <div className="flex min-h-14 items-center gap-3 px-5 py-3 text-muted-foreground">
-                <Icon aria-hidden className="size-5" />
-                <span className="flex-1 font-medium">{label}</span>
-                <Badge variant="secondary">준비 중</Badge>
-              </div>
-            </div>
-          ))}
+        <CardContent className="flex items-center gap-3 py-5">
+          <div className="flex size-12 items-center justify-center rounded-full bg-accent text-primary">
+            <CircleUserRound aria-hidden className="size-7" />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-lg font-semibold">{profile.name}</span>
+            <span className="text-sm text-muted-foreground">
+              {ROLE_LABEL[profile.role]}
+            </span>
+          </div>
         </CardContent>
       </Card>
+
+      <form action="/auth/signout" method="post">
+        <Button
+          type="submit"
+          variant="outline"
+          className="h-12 w-full justify-center gap-2 text-base"
+        >
+          <LogOut aria-hidden className="size-5" />
+          로그아웃
+        </Button>
+      </form>
     </div>
   );
 }
