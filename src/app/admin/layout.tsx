@@ -22,6 +22,7 @@ export default async function AdminLayout({
               <AdminNavLink href="/admin/students">학생·계정</AdminNavLink>
               <AdminNavLink href="/admin/classes">반 편성</AdminNavLink>
               <AdminNavLink href="/admin/notices">공지</AdminNavLink>
+              <AdminNavLink href="/admin/install">앱 안내</AdminNavLink>
             </nav>
           </div>
           <div className="flex items-center gap-3">
