@@ -13,7 +13,8 @@
 
 ## 현재 기준선
 
-- **0~3단계 완료.** 0(세팅)·1(DB+RLS)·2(온보딩)·3(출결+캘린더+알림). 다음은 4단계(수업·상담일지).
+- **0~4단계 완료.** 0(세팅)·1(DB+RLS)·2(온보딩)·3(출결)·4(수업·상담일지). 다음은 5단계(숙제).
+- **일지(4단계)**: 선생님 `/classes/[id]`가 하위탭(출결·수업일지·학생, `ClassSubNav`). 수업일지=반 단위(항상 학부모 공개), 상담일지=학생 단위(작성 시 학부모공개/내부용 선택, `LogForm`). `notify_log` 트리거가 공개 일지에만 학부모 알림 생성(내부용은 알림도 없음). 학부모 `/children`(자녀 현황)에 자녀별 일지 시간순. 내부용 차단은 RLS(005)+알림(010) 테스트 및 UI로 확인.
 - **출결/캘린더/알림(3단계)**: 선생님 `/classes`→`/classes/[id]`에서 `ensure_session`으로 오늘 수업 확보 후 명단 탭 체크(`RosterCheck`, attendance upsert). `notify_attendance` 트리거가 체크 즉시 학부모 인앱 알림 생성(같은 상태 재저장은 무시). 학부모·학생 `/calendar` 월간 뷰(출결 색+학원 이벤트, 형제 선택). 알림함 `/notifications`+홈 헤더 종(`NotificationBell`). 색상/라벨은 `src/lib/attendance.ts`. 웹푸시는 7단계.
 - **인증/온보딩(2단계)**: 전화번호 OTP 로그인(`src/components/auth/phone-auth.tsx`). 관리자가 `admin_register_student` RPC로 학생 등록 → 초대코드 2개(학부모·본인) 발급 → 학부모가 `/join/[code]`에서 전화 인증 후 `redeem_invite_code`로 자녀 연결. 역할 분기: `src/lib/auth.ts`의 `requireProfile/requireRole`, 관리자→`/admin`(PC), 그 외→`/(tabs)`. 로컬 로그인 테스트 계정: 원장 010-1234-9999(OTP 109999), 김선생 010-1234-0009(100009). 온보딩 검증 계정 010-1234-0001(100001) 등은 config.toml test_otp 참고.
 - **로컬 개발 주의**: 앱 dev는 `.env.development.local`로 로컬 Supabase(127.0.0.1:54321)를 가리킨다(원격보다 우선). 원격(.env.local)은 아직 마이그레이션 미반영. 전화 로그인은 config.toml의 test_otp + 더미 twilio로 로컬에서 동작(실제 SMS 아님). analytics(vector) 컨테이너는 colima 호환 위해 비활성.

@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { todayInSeoul, type AttendanceStatus } from "@/lib/attendance";
@@ -21,13 +19,6 @@ export default async function ClassAttendancePage({
   const { classId } = await params;
   const supabase = await createClient();
 
-  const { data: klass } = await supabase
-    .from("classes")
-    .select("id, name, schedule")
-    .eq("id", classId)
-    .maybeSingle();
-  if (!klass) notFound();
-
   const date = todayInSeoul();
 
   // 오늘 수업(session) 확보 → 출결 화면의 기준
@@ -37,7 +28,6 @@ export default async function ClassAttendancePage({
   );
   if (sessionError || !sessionId) notFound();
 
-  // 명단(재원 학생) + 이미 체크된 출결
   const [{ data: enrollments }, { data: attendance }] = await Promise.all([
     supabase
       .from("enrollments")
@@ -77,21 +67,10 @@ export default async function ClassAttendancePage({
   }).format(new Date(`${date}T00:00:00+09:00`));
 
   return (
-    <div className="flex flex-col gap-4">
-      <header className="flex items-center gap-2 px-1 pt-1">
-        <Link
-          href="/classes"
-          aria-label="반 목록으로"
-          className="rounded-md p-1 text-muted-foreground active:bg-accent"
-        >
-          <ChevronLeft className="size-6" />
-        </Link>
-        <div>
-          <h1 className="text-xl font-bold tracking-tight">{klass.name}</h1>
-          <p className="text-sm text-muted-foreground">{prettyDate} 출결</p>
-        </div>
-      </header>
-
+    <div className="flex flex-col gap-3">
+      <p className="px-1 text-sm font-medium text-muted-foreground">
+        {prettyDate} 출결
+      </p>
       {roster.length === 0 ? (
         <p className="rounded-xl border bg-card p-6 text-center text-muted-foreground">
           이 반에 재원 중인 학생이 없습니다.
