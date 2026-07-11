@@ -71,10 +71,10 @@ select lives_ok(
 );
 
 -- ── 알림함: 수신자 본인만 ──
--- seed_core 트리거 누적(학부모1): 시스템 1 + 출결 2 + 일지 2 + 숙제 2 = 7.
+-- 학부모1 누적: 시스템1 + 출결2 + 일지2 + 숙제2 + 공지3(seed) + 공지1(위 테스트 084) = 11.
 select tests.authenticate_as('aaaaaaaa-0000-0000-0000-000000000004');
-select results_eq('select count(*) from notifications', array[7::bigint],
-  '학부모1은 자기 알림(시스템 1 + 출결 2 + 일지 2 + 숙제 2)만 본다');
+select results_eq('select count(*) from notifications', array[11::bigint],
+  '학부모1은 자기 알림만 본다 (트리거 누적)');
 select results_eq(
   $$select count(*) from notifications where id = '00000000-0000-0000-0000-000000000092'$$,
   array[0::bigint],
@@ -95,8 +95,8 @@ select results_eq(
 );
 
 select tests.authenticate_as('aaaaaaaa-0000-0000-0000-000000000001');
-select results_eq('select count(*) from notifications', array[15::bigint],
-  '관리자는 전체 알림(시스템 2 + 출결 3 + 일지 2 + 숙제 8)을 본다'
+select results_eq('select count(*) from notifications', array[29::bigint],
+  '관리자는 전체 알림을 본다 (시스템2+출결3+일지2+숙제8+공지14)'
 );
 
 select tests.authenticate_as('aaaaaaaa-0000-0000-0000-000000000004');
