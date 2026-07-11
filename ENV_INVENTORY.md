@@ -27,8 +27,15 @@
 | 토스페이먼츠 | 계약 전 | 2단계. 학원 사업자등록증 필요 |
 | 카카오 알림톡 | 미검토 | 2단계 보조 채널 후보 |
 
-## 3. 미완료·외부 대기 항목
+## 3. 로컬 개발 요건
 
+- Docker 런타임 필요 (`supabase start`용). 이 환경은 Homebrew colima + docker CLI로 구동 — `colima start` 후 `npm run db:start`.
+- DB 워크플로: `npm run db:reset`(마이그레이션 재적용), `npm run db:test`(pgTAP RLS 테스트), `npm run db:types`(타입 생성).
+- 원격 반영: `supabase link --project-ref wdprkqiscnlnrvzotiwl` 후 `supabase db push` (아직 미실행).
+
+## 4. 미완료·외부 대기 항목
+
+- 원격 Supabase에 마이그레이션 push (link + db push)
 - 도메인 구매 및 Vercel 연결
 - 학원 사업자 명의 PG 가맹 계약 (2단계 게이트)
 - 학원 공식 카카오 채널 보유 여부 확인 (초대 안내 발송 채널로 활용 가능)

@@ -13,8 +13,10 @@
 
 ## 현재 기준선
 
-- **0단계(프로젝트 세팅) 완료.** Next.js 16(App Router)+TS strict, Tailwind v4+shadcn/ui, Pretendard, Serwist PWA(개발 모드 비활성, 빌드는 `next build --webpack`), Supabase 연동 구조(`src/lib/supabase/` client·server·proxy + `src/proxy.ts`), 하단 탭 4개 셸(`src/app/(tabs)/` 홈·캘린더·숙제·더보기)까지. 기능·DB 스키마는 아직 없다. 다음은 `클로드코드_작업순서.md` 1단계(DB 스키마+RLS).
-- Supabase 프로젝트(`phaidros`)·GitHub 저장소(`dowooydh/phaidros`) 생성됨. Vercel 프로젝트, 도메인은 미생성.
+- **0단계(프로젝트 세팅)·1단계(DB 스키마+RLS) 완료.** Next.js 16(App Router)+TS strict, Tailwind v4+shadcn/ui, Pretendard, Serwist PWA(개발 모드 비활성, 빌드는 `next build --webpack`), Supabase 연동 구조(`src/lib/supabase/` client·server·proxy + `src/proxy.ts`), 하단 탭 4개 셸(`src/app/(tabs)/`)까지. 다음은 2단계(인증+초대코드 온보딩).
+- **DB**: `supabase/migrations/`에 핵심 스키마(기획서 §5, 결제 3종 제외)와 RLS 정책. 접근 제어 헬퍼는 `app` 스키마(SECURITY DEFINER). 절대 규칙 1~3을 RLS로 강제하고, pgTAP 테스트 143개(`supabase/tests/database/`, 전부 통과)로 차단 검증. 타입은 `src/lib/supabase/database.types.ts`(`npm run db:types`로 재생성). 로컬 개발엔 Docker(colima) + `npm run db:start/db:reset/db:test` 필요.
+- **전화번호 프라이버시(핵심 전제)**: RLS는 행 단위라 컬럼을 숨기지 못한다. 그래서 민감 연락처(phone)는 `users`가 아니라 `user_contacts` 테이블에 분리하고 본인·관리자만 조회하게 했다. 앞으로 "관계자에게 행은 보이되 특정 컬럼은 가려야" 하는 경우 같은 패턴(별도 테이블)을 쓸 것. 멀티에이전트 RLS 감사로 재현 확인된 우회 5건(전화번호 노출, 숙제 재지정, 출결 checked_by 위조, 제출물 되돌리기·삭제, 미가입자 공지 열람)을 수정하고 `007_audit_fixes.sql`에 회귀 테스트를 남겼다.
+- Supabase 프로젝트(`phaidros`)·GitHub 저장소(`dowooydh/phaidros`) 생성됨. 아직 원격 DB에 마이그레이션 push는 안 함(`supabase link` 후 `supabase db push` 필요). Vercel 프로젝트, 도메인은 미생성.
 - 결제(자동 카드 빌링)는 2단계로 확정 보류 — 학원 사업자 명의 PG(토스페이먼츠) 계약이 선행돼야 하며, 1단계에서는 결제 코드를 작성하지 않는다.
 - 알림은 1단계에서 인앱 알림함 + 웹 푸시까지. 카카오 알림톡은 2단계 검토 항목.
 
