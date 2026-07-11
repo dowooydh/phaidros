@@ -1,6 +1,7 @@
 import { BellRing, CalendarCheck, ClipboardList } from "lucide-react";
 import { requireProfile } from "@/lib/auth";
 import { ComingSoonCard } from "@/components/common/coming-soon-card";
+import { NotificationBell } from "@/components/layout/notification-bell";
 
 const ROLE_LABEL = {
   student: "학생",
@@ -15,13 +16,16 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <header className="px-1 pt-2 pb-1">
-        <p className="text-sm font-medium text-muted-foreground">
-          {ROLE_LABEL[profile.role]}
-        </p>
-        <h1 className="text-2xl font-bold tracking-tight">
-          <span className="text-primary">{profile.name}</span>님, 안녕하세요
-        </h1>
+      <header className="flex items-start justify-between px-1 pt-2 pb-1">
+        <div>
+          <p className="text-sm font-medium text-muted-foreground">
+            {ROLE_LABEL[profile.role]}
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight">
+            <span className="text-primary">{profile.name}</span>님, 안녕하세요
+          </h1>
+        </div>
+        <NotificationBell />
       </header>
 
       <ComingSoonCard

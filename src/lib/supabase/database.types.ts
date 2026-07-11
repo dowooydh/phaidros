@@ -639,6 +639,18 @@ export type Database = {
         Returns: Json
       }
       admin_register_teacher: { Args: { p_name: string }; Returns: Json }
+      attendance_notice_text: {
+        Args: {
+          p_name: string
+          p_status: Database["public"]["Enums"]["attendance_status"]
+          p_time: string
+        }
+        Returns: string
+      }
+      ensure_session: {
+        Args: { p_class_id: string; p_date: string }
+        Returns: string
+      }
       generate_invite_code: { Args: never; Returns: string }
       preview_invite_code: {
         Args: { p_code: string }

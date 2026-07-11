@@ -71,9 +71,10 @@ select lives_ok(
 );
 
 -- ── 알림함: 수신자 본인만 ──
+-- seed_core의 출결(학생1·2·3) 트리거로 학부모1은 시스템 알림 1건 + 출결 알림 2건.
 select tests.authenticate_as('aaaaaaaa-0000-0000-0000-000000000004');
-select results_eq('select count(*) from notifications', array[1::bigint],
-  '학부모1은 자기 알림만 본다');
+select results_eq('select count(*) from notifications', array[3::bigint],
+  '학부모1은 자기 알림(시스템 1 + 출결 2)만 본다');
 select results_eq(
   $$select count(*) from notifications where id = '00000000-0000-0000-0000-000000000092'$$,
   array[0::bigint],
@@ -82,12 +83,12 @@ select results_eq(
 
 select tests.authenticate_as('aaaaaaaa-0000-0000-0000-000000000006');
 select results_eq('select count(*) from notifications', array[0::bigint],
-  '알림이 없는 학생1에게는 아무것도 보이지 않는다'
+  '출결 알림은 학부모에게만 — 학생 본인에게는 알림이 없다'
 );
 
 select tests.authenticate_as('aaaaaaaa-0000-0000-0000-000000000001');
-select results_eq('select count(*) from notifications', array[2::bigint],
-  '관리자는 전체 알림을 본다'
+select results_eq('select count(*) from notifications', array[5::bigint],
+  '관리자는 전체 알림(시스템 2 + 출결 3)을 본다'
 );
 
 select tests.authenticate_as('aaaaaaaa-0000-0000-0000-000000000004');
