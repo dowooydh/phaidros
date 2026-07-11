@@ -1,7 +1,7 @@
 -- 공지 대상 범위 (전체/반/학년) + 알림함 수신자 격리
 begin;
 set local search_path = public, extensions;
-select plan(21);
+select plan(22);
 select tests.seed_core();
 
 -- ── 공지 조회 범위 ──
@@ -71,24 +71,32 @@ select lives_ok(
 );
 
 -- ── 알림함: 수신자 본인만 ──
--- seed_core 트리거 누적: 시스템 1 + 출결 2(학생1·2) + 일지 2(A반 수업일지·학생1 공개상담) = 5.
+-- seed_core 트리거 누적(학부모1): 시스템 1 + 출결 2 + 일지 2 + 숙제 2 = 7.
 select tests.authenticate_as('aaaaaaaa-0000-0000-0000-000000000004');
-select results_eq('select count(*) from notifications', array[5::bigint],
-  '학부모1은 자기 알림(시스템 1 + 출결 2 + 일지 2)만 본다');
+select results_eq('select count(*) from notifications', array[7::bigint],
+  '학부모1은 자기 알림(시스템 1 + 출결 2 + 일지 2 + 숙제 2)만 본다');
 select results_eq(
   $$select count(*) from notifications where id = '00000000-0000-0000-0000-000000000092'$$,
   array[0::bigint],
   '남의 알림은 보이지 않는다'
 );
 
+-- 출결 알림은 학부모 전용(학생 미수신). 학생은 숙제 알림만 받는다.
 select tests.authenticate_as('aaaaaaaa-0000-0000-0000-000000000006');
-select results_eq('select count(*) from notifications', array[0::bigint],
-  '출결 알림은 학부모에게만 — 학생 본인에게는 알림이 없다'
+select results_eq(
+  $$select count(*) from notifications where type = 'attendance'$$,
+  array[0::bigint],
+  '학생 본인에게는 출결 알림이 가지 않는다'
+);
+select results_eq(
+  $$select count(*) from notifications where type = 'homework'$$,
+  array[1::bigint],
+  '학생 본인은 자기 숙제 알림은 받는다'
 );
 
 select tests.authenticate_as('aaaaaaaa-0000-0000-0000-000000000001');
-select results_eq('select count(*) from notifications', array[7::bigint],
-  '관리자는 전체 알림(시스템 2 + 출결 3 + 일지 2)을 본다'
+select results_eq('select count(*) from notifications', array[15::bigint],
+  '관리자는 전체 알림(시스템 2 + 출결 3 + 일지 2 + 숙제 8)을 본다'
 );
 
 select tests.authenticate_as('aaaaaaaa-0000-0000-0000-000000000004');

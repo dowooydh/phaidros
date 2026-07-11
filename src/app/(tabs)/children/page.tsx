@@ -4,8 +4,16 @@ import { NotebookPen, Users } from "lucide-react";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { timeAgo } from "@/lib/time";
+import { dueLabel, submissionLabel, type SubmissionStatus } from "@/lib/homework";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+
+type HomeworkRow = {
+  id: string;
+  title: string;
+  due_at: string;
+  status: SubmissionStatus | null;
+};
 
 export const metadata: Metadata = { title: "자녀 현황" };
 
@@ -40,6 +48,7 @@ export default async function ChildrenPage({
   const childId = sp.child ?? children[0]?.studentId ?? null;
 
   let timeline: TimelineItem[] = [];
+  let homeworks: HomeworkRow[] = [];
   if (childId) {
     const cid: string = childId;
     // 자녀가 다니는 반
@@ -88,6 +97,25 @@ export default async function ChildrenPage({
         created_at: l.created_at,
       })),
     ].sort((a, b) => b.created_at.localeCompare(a.created_at));
+
+    // 숙제 현황 (자녀 반 숙제 + 개별 숙제)
+    const orParts = [`student_id.eq.${cid}`];
+    if (classIds.length) orParts.push(`class_id.in.(${classIds.join(",")})`);
+    const { data: hw } = await supabase
+      .from("homeworks")
+      .select("id, title, due_at, submissions(status, student_id)")
+      .or(orParts.join(","))
+      .order("due_at", { ascending: false })
+      .limit(20);
+    homeworks = (hw ?? []).map((h) => {
+      const mine = (h.submissions ?? []).find((s) => s.student_id === cid);
+      return {
+        id: h.id,
+        title: h.title,
+        due_at: h.due_at,
+        status: (mine?.status as SubmissionStatus | undefined) ?? null,
+      };
+    });
   }
 
   return (
@@ -120,6 +148,37 @@ export default async function ChildrenPage({
                 </Link>
               ))}
             </div>
+          )}
+
+          {/* 숙제 현황 */}
+          {homeworks.length > 0 && (
+            <>
+              <h2 className="px-1 text-sm font-semibold text-muted-foreground">
+                숙제 현황
+              </h2>
+              <ul className="flex flex-col gap-2">
+                {homeworks.map((h) => {
+                  const meta = submissionLabel(h.status);
+                  const due = dueLabel(h.due_at);
+                  return (
+                    <li
+                      key={h.id}
+                      className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3"
+                    >
+                      <div className="flex-1">
+                        <p className="font-medium">{h.title}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {due.text}
+                        </p>
+                      </div>
+                      <Badge className={cn("border-0", meta.badge)}>
+                        {meta.label}
+                      </Badge>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
           )}
 
           <h2 className="px-1 text-sm font-semibold text-muted-foreground">

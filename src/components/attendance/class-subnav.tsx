@@ -10,6 +10,7 @@ export function ClassSubNav({ classId }: { classId: string }) {
   const base = `/classes/${classId}`;
   const tabs = [
     { href: base, label: "출결", exact: true },
+    { href: `${base}/homework`, label: "숙제", exact: false },
     { href: `${base}/logs`, label: "수업일지", exact: false },
     { href: `${base}/students`, label: "학생", exact: false },
   ];

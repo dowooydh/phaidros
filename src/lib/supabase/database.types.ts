@@ -665,6 +665,7 @@ export type Database = {
         Args: { p_code: string; p_name?: string }
         Returns: Json
       }
+      remind_homework: { Args: { p_homework_id: string }; Returns: number }
     }
     Enums: {
       attendance_status:

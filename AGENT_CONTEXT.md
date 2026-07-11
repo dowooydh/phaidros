@@ -13,7 +13,8 @@
 
 ## 현재 기준선
 
-- **0~4단계 완료.** 0(세팅)·1(DB+RLS)·2(온보딩)·3(출결)·4(수업·상담일지). 다음은 5단계(숙제).
+- **0~5단계 완료.** 0(세팅)·1(DB+RLS)·2(온보딩)·3(출결)·4(일지)·5(숙제). 다음은 6단계(공지+관리자 대시보드).
+- **숙제(5단계)**: 선생님 반 상세 `숙제` 탭에서 등록(`CreateHomework`)·제출현황 그리드(`SubmissionReview`, 확인/다시제출+코멘트)·미제출 리마인드(`remind_homework` RPC). 학생 `/homework`→상세에서 사진 여러 장 제출: `browser-image-compression`으로 0.5MB/1600px 압축 후 비공개 `homework` 버킷 업로드(`SubmitHomework`), 조회는 서명 URL. 경로 `submissions/{hwId}/{studentId}/{uuid}.jpg`, 접근은 storage.objects RLS. 상태흐름 미제출→제출됨→확인완료/다시제출→재제출→확인완료. `notify_homework`/`notify_submission` 트리거로 학생·학부모 알림. 학부모 `/children`에 숙제 현황 추가. 상태·색은 `src/lib/homework.ts`.
 - **일지(4단계)**: 선생님 `/classes/[id]`가 하위탭(출결·수업일지·학생, `ClassSubNav`). 수업일지=반 단위(항상 학부모 공개), 상담일지=학생 단위(작성 시 학부모공개/내부용 선택, `LogForm`). `notify_log` 트리거가 공개 일지에만 학부모 알림 생성(내부용은 알림도 없음). 학부모 `/children`(자녀 현황)에 자녀별 일지 시간순. 내부용 차단은 RLS(005)+알림(010) 테스트 및 UI로 확인.
 - **출결/캘린더/알림(3단계)**: 선생님 `/classes`→`/classes/[id]`에서 `ensure_session`으로 오늘 수업 확보 후 명단 탭 체크(`RosterCheck`, attendance upsert). `notify_attendance` 트리거가 체크 즉시 학부모 인앱 알림 생성(같은 상태 재저장은 무시). 학부모·학생 `/calendar` 월간 뷰(출결 색+학원 이벤트, 형제 선택). 알림함 `/notifications`+홈 헤더 종(`NotificationBell`). 색상/라벨은 `src/lib/attendance.ts`. 웹푸시는 7단계.
 - **인증/온보딩(2단계)**: 전화번호 OTP 로그인(`src/components/auth/phone-auth.tsx`). 관리자가 `admin_register_student` RPC로 학생 등록 → 초대코드 2개(학부모·본인) 발급 → 학부모가 `/join/[code]`에서 전화 인증 후 `redeem_invite_code`로 자녀 연결. 역할 분기: `src/lib/auth.ts`의 `requireProfile/requireRole`, 관리자→`/admin`(PC), 그 외→`/(tabs)`. 로컬 로그인 테스트 계정: 원장 010-1234-9999(OTP 109999), 김선생 010-1234-0009(100009). 온보딩 검증 계정 010-1234-0001(100001) 등은 config.toml test_otp 참고.
