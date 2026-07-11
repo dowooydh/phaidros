@@ -13,7 +13,8 @@
 
 ## 현재 기준선
 
-- **0~6단계 완료.** 0(세팅)·1(DB+RLS)·2(온보딩)·3(출결)·4(일지)·5(숙제)·6(공지+대시보드). 다음은 7단계(PWA 마무리+웹푸시+배포).
+- **1단계 MVP(0~7단계) 코드 완료.** 0(세팅)·1(DB+RLS)·2(온보딩)·3(출결)·4(일지)·5(숙제)·6(공지+대시보드)·7(PWA+웹푸시+배포 준비). 남은 것은 **배포 실행**(Vercel 임포트+환경변수, `supabase db push`, 운영 SMS/VAPID/도메인) — 사장님 계정·비밀번호 필요분은 ENV_INVENTORY §3~4 참고. 이후 파일럿(반 1~2개) → 전체 오픈.
+- **PWA·웹푸시(7단계)**: Serwist 서비스워커(`src/app/sw.ts`, 프로덕션 빌드에서만 등록 `ServiceWorkerRegister`)에 push·notificationclick 핸들러 + 오프라인 폴백(`/~offline`). 웹푸시 파이프라인: 알림 insert→`dispatch_push` 트리거(pg_net)→`/api/push/dispatch`→web-push. 구독 `push_subscriptions`(RLS), 설정 `app_config`(push_endpoint/secret). 더보기에 `PushToggle`+`InstallGuide`(iOS/Android 홈 화면 추가). `vercel.json`으로 빌드명령 고정. pgTAP 196개 통과. 로컬에서 트리거→라우트 파이프라인 검증 완료(실기기 실제 수신은 미검증).
 - **공지·대시보드(6단계)**: 공지 작성(`ComposeNotice`, 관리자=전체/반/학년, 선생님=담당 반, 상단고정·event_date=캘린더연동). `notify_notice` 트리거가 대상자(전체/반/학년)에게 알림. 열람 기록 `notice_reads`, 열람률 `notice_read_stats` RPC(스태프 전용). 사용자 `/notices`(고정 먼저), `/notices/[id]`(열면 열람 기록). 관리자는 `(tabs)`에서 `/admin`으로 리다이렉트되므로 공지 관리·상세는 `/admin/notices`, `/admin/notices/[id]`에 별도. 관리자 대시보드에 오늘 출결 요약·미확인 숙제·최근 공지 추가. **공지 파일 첨부는 미구현(후속)**.
 - **숙제(5단계)**: 선생님 반 상세 `숙제` 탭에서 등록(`CreateHomework`)·제출현황 그리드(`SubmissionReview`, 확인/다시제출+코멘트)·미제출 리마인드(`remind_homework` RPC). 학생 `/homework`→상세에서 사진 여러 장 제출: `browser-image-compression`으로 0.5MB/1600px 압축 후 비공개 `homework` 버킷 업로드(`SubmitHomework`), 조회는 서명 URL. 경로 `submissions/{hwId}/{studentId}/{uuid}.jpg`, 접근은 storage.objects RLS. 상태흐름 미제출→제출됨→확인완료/다시제출→재제출→확인완료. `notify_homework`/`notify_submission` 트리거로 학생·학부모 알림. 학부모 `/children`에 숙제 현황 추가. 상태·색은 `src/lib/homework.ts`.
 - **일지(4단계)**: 선생님 `/classes/[id]`가 하위탭(출결·수업일지·학생, `ClassSubNav`). 수업일지=반 단위(항상 학부모 공개), 상담일지=학생 단위(작성 시 학부모공개/내부용 선택, `LogForm`). `notify_log` 트리거가 공개 일지에만 학부모 알림 생성(내부용은 알림도 없음). 학부모 `/children`(자녀 현황)에 자녀별 일지 시간순. 내부용 차단은 RLS(005)+알림(010) 테스트 및 UI로 확인.

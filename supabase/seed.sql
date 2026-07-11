@@ -38,3 +38,9 @@ insert into public.classes (id, name, teacher_id, schedule) values
   ('ee000000-0000-0000-0000-000000000101', '중1 심화반', 'ee000000-0000-0000-0000-000000000002', '월·수·금 18:00~20:00'),
   ('ee000000-0000-0000-0000-000000000102', '중2 정규반', 'ee000000-0000-0000-0000-000000000002', '화·목 18:00~20:00')
 on conflict (id) do nothing;
+
+-- 로컬 웹 푸시 디스패치 설정 (Docker 컨테이너 → 호스트 dev 서버)
+insert into public.app_config (key, value) values
+  ('push_endpoint', 'http://host.docker.internal:3456/api/push/dispatch'),
+  ('push_secret', 'local-push-secret')
+on conflict (key) do update set value = excluded.value;

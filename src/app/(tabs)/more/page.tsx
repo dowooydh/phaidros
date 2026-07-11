@@ -3,6 +3,8 @@ import { CircleUserRound, LogOut } from "lucide-react";
 import { requireProfile } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { InstallGuide } from "@/components/pwa/install-guide";
+import { PushToggle } from "@/components/pwa/push-toggle";
 
 export const metadata: Metadata = { title: "더보기" };
 
@@ -36,7 +38,18 @@ export default async function MorePage() {
         </CardContent>
       </Card>
 
-      <form action="/auth/signout" method="post">
+      <section className="flex flex-col gap-2">
+        <h2 className="px-1 text-sm font-semibold text-muted-foreground">
+          알림 설정
+        </h2>
+        <div className="rounded-2xl border bg-card p-4">
+          <PushToggle userId={profile.id} />
+        </div>
+      </section>
+
+      <InstallGuide />
+
+      <form action="/auth/signout" method="post" className="mt-2">
         <Button
           type="submit"
           variant="outline"

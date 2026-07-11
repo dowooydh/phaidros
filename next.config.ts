@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {};
 const withSerwist = withSerwistInit({
   swSrc: "src/app/sw.ts",
   swDest: "public/sw.js",
+  // 오프라인 셸: 네트워크가 없을 때 보여줄 폴백 페이지를 미리 캐시한다.
+  additionalPrecacheEntries: [{ url: "/~offline", revision: "1" }],
 });
 
 export default process.env.NODE_ENV === "development"
